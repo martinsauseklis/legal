@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnableBanking callback</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.6 -apple-system, system-ui, sans-serif; max-width: 40rem;
+         margin: 3rem auto; padding: 0 1.2rem; }
+  code, .box { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .box { display:block; padding: .9rem 1rem; margin: 1rem 0; border-radius: 8px;
+         background: #0000000d; word-break: break-all; }
+  @media (prefers-color-scheme: dark){ .box { background:#ffffff14; } }
+  button { font: inherit; padding: .5rem 1rem; border-radius: 8px; cursor: pointer; }
+  .ok { color:#16a34a; } .bad { color:#dc2626; }
+</style>
+</head>
+<body>
+  <h1>Bank consent received</h1>
+  <p id="msg">Reading the code…</p>
+  <div id="out" hidden>
+    <p>Copy this and run it in your terminal:</p>
+    <code class="box" id="cmd"></code>
+    <button onclick="copyCmd()">Copy command</button>
+    <span id="copied"></span>
+    <p style="opacity:.7;margin-top:1.5rem">Raw code: <code id="raw"></code></p>
+  </div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code');
+  const msg = document.getElementById('msg');
+  if (code) {
+    const cmd = "python3 fetch.py session '" + code + "'";
+    document.getElementById('cmd').textContent = cmd;
+    document.getElementById('raw').textContent = code;
+    document.getElementById('out').hidden = false;
+    msg.innerHTML = '<span class="ok">✅ Approved.</span> One step left — run the command below (from ' +
+                    '<code>store/finances/enablebanking/</code>).';
+    window.__cmd = cmd;
+  } else {
+    msg.innerHTML = '<span class="bad">No <code>code</code> in the URL.</span> ' +
+      'If you cancelled or it expired, run <code>python3 fetch.py auth</code> again.';
+  }
+  function copyCmd(){ navigator.clipboard.writeText(window.__cmd).then(()=>{
+    document.getElementById('copied').textContent = ' copied'; }); }
+</script>
+</body>
+</html>
